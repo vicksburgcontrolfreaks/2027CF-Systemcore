@@ -16,7 +16,7 @@ Check items off in a pull request when they're done. Add the date and who did it
   - A CANivore needs CTRE's `canivore-usb` package installed on the Systemcore.
   - Decide before regenerating with Tuner X.
 - [ ] **Kraken firmware timing.** 2027 Phoenix firmware stops the motors working with 2026 roboRIO code until they're flashed back. Pick when to flash, and which robot keeps 2026 firmware, if any.
-- [x] **Protect `main` on GitHub.** Done Dec 22, 2026 (mbombich). A ruleset (Settings → Rules → Rulesets) requires a pull request before merging to `main`. SETUP.md assumes this. Still to confirm: a student account's direct push to `main` is rejected, and the bypass list is what we intend.
+- [x] **Protect `main` on GitHub.** Done Dec 22, 2026 (mbombich). A ruleset (Settings → Rules → Rulesets) requires a pull request before merging to `main`. SETUP.md assumes this. Tested: a direct push to `main` is rejected (GH013), and there are no bypass actors.
 - [ ] **Org access.** Add new members to the vicksburgcontrolfreaks org, with write access to this repo.
 - [ ] **Claude Code accounts.** Decide who gets Claude Code access and on which account. Update SETUP.md step 8 to match.
 
