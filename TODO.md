@@ -4,13 +4,19 @@ Check items off in a pull request when they're done. Add the date and who did it
 
 ## Decisions (mentors / leads)
 
-- [ ] **Swerve module type.** The placeholder `TunerConstants` in `vendor-pending/` describes **WCP Swerve X2S** (Kraken X60 drive, X44 steer). The robot uses **SDS** modules. Confirm the exact SDS module, gear ratio, wheel size and Kraken models, and write them here:
-  - Module: ______ · Drive ratio: ______ · Wheel diameter: ______ · Drive motor: ______ · Steer motor: ______
+- [ ] **Swerve module type.** The placeholder `TunerConstants` in `vendor-pending/` describes **WCP Swerve X2S** (Kraken X60 drive, X44 steer). The robot uses **SDS** modules. Confirmed (Dec 22, 2026):
+  - Module: **SDS MK5n**, set to the **R2** drive ratio · Drive ratio: **6.03 : 1** · Steer ratio: **287:11 (about 26.09 : 1)** · Drive motor: **Kraken X60** · Steer motor: **Kraken X44**
+  - Wheel: 4" nominal, molded spike grip tread. Ratios are from SDS's MK5n gear-ratio table and product page.
+  - Tuner X sets the real values when you regenerate `TunerConstants`. Use these only to check what it produces.
+- [ ] **Measure the wheel diameter.** TODO: measure the real diameter of the molded spike-grip wheel on a robot module. The 4" is only nominal, and other spike wheels measure smaller (REV's 4" spiky wheel is 3.66"). A wrong diameter makes odometry distances wrong by the same percentage.
+  - How: measure across the tread of each wheel with calipers, with the robot's weight on the wheel if you can. Write down all four and the average.
+  - Measured diameters: ______ · Date: ______ · Who: ______
+  - Check this after the wheels have been run in. Tread wear changes the diameter.
 - [ ] **CAN bus.** Keep the CANivore, or move the swerve to a Systemcore CAN port (`CANPort.CAN_S1`…)?
   - A CANivore needs CTRE's `canivore-usb` package installed on the Systemcore.
   - Decide before regenerating with Tuner X.
 - [ ] **Kraken firmware timing.** 2027 Phoenix firmware stops the motors working with 2026 roboRIO code until they're flashed back. Pick when to flash, and which robot keeps 2026 firmware, if any.
-- [ ] **Protect `main` on GitHub.** In Settings → Branches, add a rule for `main` that requires a pull request before merging. SETUP.md assumes this.
+- [x] **Protect `main` on GitHub.** Done Dec 22, 2026 (mbombich). A ruleset (Settings → Rules → Rulesets) requires a pull request before merging to `main`. SETUP.md assumes this. Tested: a direct push to `main` is rejected (GH013), and there are no bypass actors.
 - [ ] **Org access.** Add new members to the vicksburgcontrolfreaks org, with write access to this repo.
 - [ ] **Claude Code accounts.** Decide who gets Claude Code access and on which account. Update SETUP.md step 8 to match.
 
