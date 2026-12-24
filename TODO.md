@@ -8,17 +8,46 @@ Check items off in a pull request when they're done. Add the date and who did it
   - Module: **SDS MK5n**, set to the **R2** drive ratio · Drive ratio: **6.03 : 1** · Steer ratio: **287:11 (about 26.09 : 1)** · Drive motor: **Kraken X60** · Steer motor: **Kraken X44**
   - Wheel: 4" nominal, molded spike grip tread. Ratios are from SDS's MK5n gear-ratio table and product page.
   - Tuner X sets the real values when you regenerate `TunerConstants`. Use these only to check what it produces.
-- [ ] **Measure the wheel diameter.** TODO: measure the real diameter of the molded spike-grip wheel on a robot module. The 4" is only nominal, and other spike wheels measure smaller (REV's 4" spiky wheel is 3.66"). A wrong diameter makes odometry distances wrong by the same percentage.
-  - How: measure across the tread of each wheel with calipers, with the robot's weight on the wheel if you can. Write down all four and the average.
-  - Measured diameters: ______ · Date: ______ · Who: ______
-  - Check this after the wheels have been run in. Tread wear changes the diameter.
-- [ ] **CAN bus.** Keep the CANivore, or move the swerve to a Systemcore CAN port (`CANPort.CAN_S1`…)?
-  - A CANivore needs CTRE's `canivore-usb` package installed on the Systemcore.
-  - Decide before regenerating with Tuner X.
+- [ ] **Calibrate the wheel size by driving a measured distance.** The 4" is only nominal, and other spike wheels measure smaller (REV's 4" spiky wheel is 3.66"). A wrong diameter makes odometry distances wrong by the same percentage.
+  - Starting value: a caliper reading on Dec 22, 2026 gave **4.015"** (mbombich). It's a rough number. Calipers don't account for slip or for the wheel squashing under the robot's weight. Using 4.00" instead would under-read distance by about 0.4% (about 2.4" over a 54 ft field).
+  - How (needs odometry from the Phoenix 6 swerve code, so after the drivetrain is ported):
+    1. Mark a straight line of at least 10 ft with a tape measure, on the same floor we drive on.
+    2. With the robot's full weight on it (battery and bumpers on), drive it straight along the line at low speed. Read the distance odometry reports.
+    3. Compare it to the tape. Repeat three times and average.
+    4. New wheel diameter = current diameter × (tape distance ÷ odometry distance).
+  - Measured: tape ______ · odometry ______ · new diameter ______ · Date: ______ · Who: ______
+  - Repeat this after the wheels have been run in. Tread wear changes the result.
+- [x] **CAN bus.** Decided Dec 22, 2026 (mbombich): **keep the CANivore.** It is required to unlock the license we have on the Kraken motors, so the swerve stays on the CANivore, not a Systemcore CAN port.
+  - A CANivore needs CTRE's `canivore-usb` package installed on the Systemcore. The package for our image (`2027.1.0-beta-release`) is `canivore-usb_1.18_systemcoreos_27.1.ipk`. See the Handoff section for the URL and checksum.
+  - Choose the CANivore bus when regenerating with Tuner X. Use `new CANBus("<name>")` with the CANivore's real name. Don't guess it: read it in Tuner X.
+  - [ ] Install `canivore-usb_1.18_systemcoreos_27.1.ipk` on the Systemcore: `http://robot.local`, **Add Package**. Plug the CANivore into a USB-A port. (Ask a mentor before downloading or installing.)
+- [ ] **CAN IDs.** The IDs below were set on purpose and confirmed by mbombich on Dec 22, 2026. They match the numbering in the old `2027CF` repo, but the 2026 file called them placeholders, so check them in Tuner X once the robot is connected.
+
+  | Module | Drive (Kraken X60) | Steer (Kraken X44) | CANcoder |
+  |---|---|---|---|
+  | Front Left | 1 | 2 | 3 |
+  | Front Right | 4 | 5 | 6 |
+  | Back Left | 7 | 8 | 9 |
+  | Back Right | 10 | 11 | 12 |
+
+  - Pigeon 2 ID: **13** (chosen Dec 22, 2026 by mbombich's decision. The next number after the modules. The Pigeon is still at the factory default, `0`.)
+  - [ ] **Assign Pigeon 2 ID 13** in Tuner X Preview, then check it shows up as 13 on the CANivore. (Wait for the firmware decision first, as for the other devices.)
+  - CANivore name: ______ (read it in Tuner X)
+  - Encoder offsets, inversions and module positions are **not** known. Tuner X measures them when you regenerate.
 - [ ] **Kraken firmware timing.** 2027 Phoenix firmware stops the motors working with 2026 roboRIO code until they're flashed back. Pick when to flash, and which robot keeps 2026 firmware, if any.
 - [x] **Protect `main` on GitHub.** Done Dec 22, 2026 (mbombich). A ruleset (Settings → Rules → Rulesets) requires a pull request before merging to `main`. SETUP.md assumes this. Tested: a direct push to `main` is rejected (GH013), and there are no bypass actors.
 - [ ] **Org access.** Add new members to the vicksburgcontrolfreaks org, with write access to this repo.
 - [ ] **Claude Code accounts.** Decide who gets Claude Code access and on which account. Update SETUP.md step 8 to match.
+
+## Systemcore image
+
+- [x] **Update the Systemcore to a `2027.1.x` image.** Done Dec 22, 2026 (mbombich). Our unit is a **Production** unit, hardware type `systemcorebeta`, and it came with `limelightosr-2027.0.0-beta17`. That image is from the 2027 alpha-7/8 era and doesn't match WPILib **2027.1-1**. We flashed `limelightosr-2027.1.0-beta-release (271)` from [LimelightVision/systemcore-os-public](https://github.com/LimelightVision/systemcore-os-public/releases).
+  - Production and Beta units use the **Beta** images (`limelightsystemcorebeta-…llupdate`). Don't use the Alpha images, and don't use the `usb` variant unless the unit boots from USB.
+  - How: `http://robot.local/configure`, then the flash button at the bottom. Keep everything when it asks what to save. Don't cut power during the flash.
+  - Check the version at `http://robot.local`: **Active OS Release** should read `2027.1.0-beta-release`. Confirmed Dec 22, 2026: `limelightosr-2027.1.0-beta-release`, OS hash `9f611a5e…45140` (matches release 271's source commit), active slot B.
+  - The page also offers a **bootloader update** (`2026-09-25`; we have `2025-11-27`). We have not applied it. Ask a lead before doing that.
+  - Use the **2027 Driver Station**. The NI Driver Station doesn't work with beta images.
+  - Compatibility reference: the table in the [SystemcoreTesting README](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/README.md).
 
 ## Waiting on vendors (check weekly)
 
@@ -72,9 +101,9 @@ Follow [vendor-pending/PORTING.md](vendor-pending/PORTING.md).
 Work was done away from the robot. Read this before you pick it up.
 
 **Where the work is**
-- PR #1 (`mbombich/repo-init`): swerve module specs, CAN bus decision (keep the CANivore), CAN ID table, wheel calibration plan, Systemcore image note. Not merged yet.
-- `mbombich/port-prep`: Phoenix 6 `27.0.0-beta-1` vendordep, three small helpers with 13 unit tests (`FieldGeometry`, `DriverPerspective`, `DriveInput`), the release-day checklist in [vendor-pending/PORTING.md](vendor-pending/PORTING.md). The two branches merge without conflicts. Some wording in PR #1's CAN bus and wheel items is now out of date (the `canivore-usb` package is known, and Phoenix 6 is out). This note is correct where they disagree.
-- `main` builds. Both branches build and pass their tests.
+- PR #1 and PR #2 are merged into `main`. PR #1's squash merge did not include the later commits on its branch, so the CAN bus decision, CAN ID table, wheel calibration plan and Systemcore image note came in afterward, through `mbombich/todo-catchup`.
+- `main` has the Phoenix 6 `27.0.0-beta-1` vendordep, three small helpers with 13 unit tests (`FieldGeometry`, `DriverPerspective`, `DriveInput`), and the release-day checklist in [vendor-pending/PORTING.md](vendor-pending/PORTING.md).
+- `main` builds and passes its tests.
 
 **State of the robot (Production Systemcore)**
 - Image: `limelightosr-2027.1.0-beta-release` (271). The 2027 Driver Station connects and enables it. Team number is set.
@@ -86,7 +115,7 @@ Work was done away from the robot. Read this before you pick it up.
 - Ask a mentor before downloading or installing anything.
 
 **Next steps, in order**
-1. Merge PR #1, then open and merge a PR for `mbombich/port-prep`.
+1. Merge the `mbombich/todo-catchup` PR (it brings the CAN IDs, image note and wheel plan into `main`).
 2. Decide the firmware question (TODO "Kraken firmware timing" and the PORTING.md checklist, step B). The new library needs firmware `27.0.X`.
 3. Plug the CANivore into one of the Systemcore's four **USB-A** ports (the single USB-C port labeled **Link** is the computer connection, a device port). The USB-A choice is from the Limelight spec sheet and is still to confirm in CTRE's docs. Then install the `.ipk` at `http://robot.local`, **Add Package**.
 4. Deploy a small Phoenix 6 program that creates a Pigeon 2 (ID 13) so Tuner X can list devices.
