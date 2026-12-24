@@ -18,7 +18,12 @@ Check items off in a pull request when they're done. Add the date and who did it
 
 Use the WPILib Dependency Manager, or [SystemcoreTesting](https://github.com/wpilibsuite/SystemcoreTesting). We need builds for WPILib **2027.1-1** (beta). Alpha builds don't work.
 
-- [ ] CTRE Phoenix 6: Kraken, CANcoder, Pigeon 2, swerve
+- [x] CTRE Phoenix 6: Kraken, CANcoder, Pigeon 2, swerve. **Released Dec 23, 2026** as `27.0.0-beta-1` for WPILib 2027.1-1. Checked Dec 24 (mbombich).
+  - Vendordep `Phoenix6-frc2027.1-1-latest.json` is in `vendordeps/` and the project builds with it.
+  - Needs **device firmware `27.0.X`** (the changelog lists `27.0.0.0` for Talon FX, CANcoder and Pigeon 2). It is **not** compatible with 2027 alpha firmware, and the library doesn't support the roboRIO.
+  - Needs **Phoenix Tuner X Preview 2027.0.X**. We updated to `2027.0.0.0` from the Microsoft Store.
+  - CANivore package for our image (`2027.1.0-beta-release`): `canivore-usb_1.18_systemcoreos_27.1.ipk`, downloaded. Still to install on the Systemcore: web page → Add Package.
+  - Next: the release-day checklist in [vendor-pending/PORTING.md](vendor-pending/PORTING.md). The firmware decision comes first.
 - [ ] PhotonLib: vision
 - [ ] PathPlannerLib: autos
 

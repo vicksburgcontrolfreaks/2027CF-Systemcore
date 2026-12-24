@@ -2,7 +2,9 @@
 
 `2026-source/` holds the drivetrain and vision code from the old `2027CF` repo (`Claude-Branch`, commit `b0d5bc4`, Oct 7 2026), copied **unchanged**. It was written for WPILib 2026 and the roboRIO. It's outside `src/`, so it isn't compiled and doesn't break the build.
 
-It can't move into `src/` yet. As of Dec 22, 2026, these libraries have no release for WPILib **2027.1-1.0-beta**:
+**Update, Dec 24, 2026:** **CTRE Phoenix 6 is released** for WPILib 2027.1-1: `27.0.0-beta-1`, published Dec 23. It needs device firmware **`27.0.X`** (`27.0.0.0`), Phoenix Tuner X Preview **`2027.0.X`**, and, for a CANivore on our Systemcore image (`2027.1.0-beta-release`), the package `canivore-usb_1.18_systemcoreos_27.1.ipk`. The vendordep is installed in `vendordeps/`. **PhotonLib and PathPlannerLib still have no 2027.1-1 build**, so vision and autos stay here. The drivetrain port can start; see the release-day checklist below.
+
+It can't all move into `src/` yet. As of Dec 22, 2026, these libraries had no release for WPILib **2027.1-1.0-beta** (only Phoenix 6 has changed since):
 
 | Library | Used for | Where to check for a 2027 beta build |
 |---|---|---|
@@ -21,6 +23,40 @@ The WPILib release notes say alpha 8 vendor libraries **don't work** with the be
 3. **Port `Vision.java`, `Telemetry.java` and the controls** using the changes below, then move them into `src/main/java/first/robot/`.
 4. **Build, then test in simulation** (`WPILib: Simulate Robot Code`) before you put the robot on the floor.
 
+## Release-day checklist (CTRE's 2027.1-1 build is out)
+
+CTR Electronics released Phoenix 6 `27.0.0-beta-1` on **Dec 23, 2026**, as they had said they aimed to do on Chief Delphi. Steps 1 to 3, 6 (Tuner X Preview `2027.0.0.0`) and 7 (vendordep) are done. Step 8 has the package downloaded and not yet installed on the Systemcore. Don't download, install or flash anything without asking a mentor.
+
+**A. Confirm it's really out**
+1. In the [SystemcoreTesting README](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/README.md), the CTRE Phoenix 6 row under **WPILib 2027.1-1.x** should no longer be ❌.
+2. [CTR-Phoenix.md](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/CTR-Phoenix.md) should list the Phoenix 6 version for 2027.1-1, the **firmware version** it needs, and the `canivore-usb` package for our image (`2027.1.0-beta-release`).
+3. Read [CTRE's changelog](https://api.ctr-electronics.com/changelog.html) for the new firmware and any breaking changes.
+
+**B. Decide before touching hardware** (these are in TODO.md)
+4. Firmware: which version is required, and does it stop the Krakens working with 2026 roboRIO code? (CTRE says it does.) Make sure no other robot needs these devices on 2026 firmware.
+5. Decide who flashes and when. Flash once, not twice.
+
+**C. Install (ask first, each one is a download)**
+6. Update **Phoenix Tuner X Preview** from the Microsoft Store.
+7. In 2027 WPILib VS Code, open the WPILib **Dependency Manager** and install Phoenix 6. Build once while online.
+8. On the Systemcore web page (`http://robot.local`), use **Add Package** to install the matching `canivore-usb` package.
+
+**D. See the devices**
+9. Deploy a small program that creates one Phoenix 6 device (for example a Pigeon 2 with ID 13). Tuner X's device list needs a running Phoenix 6 program on the Systemcore, so it's empty until then.
+10. Open Tuner X Preview and read the **CANivore name**. Compare each device ID with the table in TODO.md (1 to 12 for the modules).
+11. After the firmware decision, update the firmware. Assign the **Pigeon 2 ID 13**.
+
+**E. Generate and port**
+12. Run the Tuner X **Swerve Project Generator**. Use the module facts in TODO.md (MK5n at R2, 6.03:1 drive, 287:11 steer, Kraken X60 and X44) as a cross-check on what it produces. Keep the generated `TunerConstants.java` and never hand-edit it.
+13. Follow the steps above. Use the helpers already in `src/main/java/first/robot/`:
+    - `FieldGeometry.isOnField(...)` instead of the old corner-origin check.
+    - `DriverPerspective.forward(alliance)` for the operator perspective (blue 180°, red 0°).
+    - `DriveInput.shape(...)` / `toSpeed(...)` for joystick deadband, squaring and slow mode.
+14. Test in simulation, then on blocks, then on the floor.
+15. Calibrate the wheel size by driving a measured distance (see TODO.md).
+
+PhotonLib and PathPlannerLib are separate. Check them again, and don't start the vision or auto work until they have 2027.1-1 builds.
+
 ## 2026 → 2027 changes this code needs
 
 Checked against the WPILib 2027.1-1.0-beta jars.
@@ -34,6 +70,8 @@ Checked against the WPILib 2027.1-1.0-beta jars.
 | `edu.wpi.first.math.Matrix`, `VecBuilder` | `org.wpilib.math.linalg.Matrix`, `VecBuilder` |
 | `edu.wpi.first.math.numbers.N1/N3` | `org.wpilib.math.numbers.N1/N3` |
 | `edu.wpi.first.math.MathUtil` | `org.wpilib.math.util.MathUtil` |
+| `Rotation2d.kZero`, `Rotation2d.k180deg` | `Rotation2d.ZERO`, `Rotation2d.PI` (`k180deg` still exists as an alias, but `kZero` is gone) |
+| `DriverStation.Alliance.Red` / `.Blue` | `org.wpilib.driverstation.Alliance.RED` / `.BLUE` (ALL_CAPS enum values) |
 | `ChassisSpeeds` | `org.wpilib.math.kinematics.ChassisVelocities` |
 | `SwerveModuleState` | `org.wpilib.math.kinematics.SwerveModuleVelocity` |
 | `edu.wpi.first.units.Units` | `org.wpilib.units.Units` |
