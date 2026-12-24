@@ -20,6 +20,7 @@ FRC team 8126 (Vicksburg Control Freaks) robot code for the 2027 season. Most pe
 ## Rules
 
 - Work on the student's own branch (`name/topic`). **Never commit to or push `main`.**
+- **Before you commit or push to an existing branch, check whether its pull request is already merged.** Commits pushed to a merged PR's branch never reach `main`. If the PR is merged, `git checkout main`, `git pull`, and start a new branch instead. Say so to the student. See SETUP.md, step 7.
 - Run `WPILib: Build Robot Code` (or `./gradlew build`) after changes, and say whether it passed.
 - Don't deploy to the robot, and don't push to GitHub, unless the student asks in that moment.
 - Don't invent CAN IDs, gear ratios or camera positions. Leave a `TODO` and tell the student to measure or check them.
