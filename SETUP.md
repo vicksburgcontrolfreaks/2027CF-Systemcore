@@ -118,6 +118,24 @@ git push -u origin alex/intake-subsystem
 2. Write what you changed and how you tested it, for example "builds, ran in sim, drove on the cart."
 3. A mentor or lead programmer reviews it and merges it into `main`.
 
+### After your pull request is merged
+
+A merged pull request is finished. **Anything you push to its branch afterward never reaches `main`.** The merge only takes the commits that were on the branch at the moment someone clicked merge. This has already happened to us once.
+
+Follow these habits:
+
+1. **Start a new branch for new work.** When your PR is merged, switch to `main`, pull, and make a new branch:
+   ```
+   git checkout main
+   git pull
+   git checkout -b alex/next-thing
+   ```
+2. **Check before you push to an old branch.** Look at the branch's pull request on GitHub. If it says **Merged**, don't push more to it. Make a new branch instead.
+3. **If you already did.** Your commits are safe on the old branch. Make a new branch from `main`, merge the old branch into it, and open a new pull request. Ask a mentor if there are conflicts.
+4. **Keep one pull request about one thing.** Small pull requests are quicker to review and easier to fix.
+
+GitHub's **Squash and merge** is fine. It combines your commits into one tidy commit on `main`. The habits above are about timing, not about squashing.
+
 ### Get everyone else's latest work
 
 Run this at the start of every meeting:
@@ -178,3 +196,4 @@ Only deploy when a mentor or lead programmer says the robot is ready.
 | `push` is rejected (permission denied) | You haven't accepted the GitHub org invite (step 1), or you're signed in as a different GitHub account. |
 | `push` is rejected (fetch first / non-fast-forward) | Someone else pushed to your branch. Run `git pull`, then `git push`. |
 | I committed to `main` by mistake | Don't push. Ask a mentor, who can move the commit to a branch. |
+| I pushed to a branch whose pull request was already merged | Your commits are safe but aren't in `main`. See "After your pull request is merged" in step 7. |
