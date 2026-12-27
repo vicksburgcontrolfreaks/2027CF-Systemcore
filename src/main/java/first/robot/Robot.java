@@ -13,6 +13,7 @@ import first.robot.Constants.OperatorConstants;
 import first.robot.commands.Autos;
 import first.robot.commands.ExampleCommand;
 import first.robot.subsystems.ExampleSubsystem;
+import first.robot.subsystems.PigeonCheck;
 
 /**
  * The methods in this class are called automatically corresponding to each mode, as described in
@@ -23,6 +24,10 @@ public class Robot extends TimedRobot {
   private Command autonomousCommand;
 
   private final ExampleSubsystem exampleSubsystem = new ExampleSubsystem();
+
+  // Bring-up only: reads the Pigeon 2 and starts CTRE's diagnostic server so Tuner X can see
+  // devices. Remove it when the Tuner X swerve code is ported in.
+  private final PigeonCheck pigeonCheck = new PigeonCheck();
 
   private final CommandGamepad driverController =
       new CommandGamepad(OperatorConstants.DRIVER_CONTROLLER_PORT);

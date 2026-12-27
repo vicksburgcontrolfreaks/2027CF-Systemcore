@@ -16,4 +16,18 @@ public final class Constants {
   public static class OperatorConstants {
     public static final int DRIVER_CONTROLLER_PORT = 0;
   }
+
+  /** CAN bus facts for the swerve drivetrain. See the CAN ID table in TODO.md. */
+  public static class CanConstants {
+    /**
+     * Name of our CANivore.
+     *
+     * <p>TODO: read the real name in Phoenix Tuner X, then put it here. Don't guess it. Until it is
+     * set, the Pigeon check will report "not connected", which is expected.
+     */
+    public static final String CANIVORE_NAME = "TODO_SET_CANIVORE_NAME";
+
+    /** Pigeon 2 CAN ID. Chosen on Dec 22, 2026 (next number after the module IDs 1 to 12). */
+    public static final int PIGEON_ID = 13;
+  }
 }
