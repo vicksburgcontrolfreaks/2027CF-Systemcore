@@ -71,6 +71,7 @@ Checked against the WPILib 2027.1-1.0-beta jars.
 | `edu.wpi.first.math.numbers.N1/N3` | `org.wpilib.math.numbers.N1/N3` |
 | `edu.wpi.first.math.MathUtil` | `org.wpilib.math.util.MathUtil` |
 | `Rotation2d.kZero`, `Rotation2d.k180deg` | `Rotation2d.ZERO`, `Rotation2d.PI` (`k180deg` still exists as an alias, but `kZero` is gone) |
+| `setOperatorPerspectiveForward(Rotation2d)` (Phoenix swerve) | `setOperatorForwardDirection(Alliance)`, or `setOperatorForwardDirectionCustom(Rotation2d)`. Read it back with `getOperatorForwardDirection()` and check that blue is 180° and red is 0° on the first robot test. Template: `vendor-pending/2027-port/RobotDriveWiring.java`. |
 | `DriverStation.Alliance.Red` / `.Blue` | `org.wpilib.driverstation.Alliance.RED` / `.BLUE` (ALL_CAPS enum values) |
 | `ChassisSpeeds` | `org.wpilib.math.kinematics.ChassisVelocities` |
 | `SwerveModuleState` | `org.wpilib.math.kinematics.SwerveModuleVelocity` |
