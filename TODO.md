@@ -8,6 +8,14 @@ Check items off in a pull request when they're done. Add the date and who did it
   - Module: **SDS MK5n**, set to the **R2** drive ratio · Drive ratio: **6.03 : 1** · Steer ratio: **287:11 (about 26.09 : 1)** · Drive motor: **Kraken X60** · Steer motor: **Kraken X44**
   - Wheel: 4" nominal, molded spike grip tread. Ratios are from SDS's MK5n gear-ratio table and product page.
   - Tuner X sets the real values when you regenerate `TunerConstants`. Use these only to check what it produces.
+  - **Module positions** (mbombich, Dec 27, 2026): the wheels form a **21.75" square, measured wheel center to wheel center**. From the robot's center that is **±10.875"** (±0.2762 m) in X and Y. +X is forward and +Y is left. Enter these in the Tuner X generator, then compare its output to this table.
+
+    | Module | X (forward) | Y (left) |
+    |---|---|---|
+    | Front Left | +10.875" | +10.875" |
+    | Front Right | +10.875" | −10.875" |
+    | Back Left | −10.875" | +10.875" |
+    | Back Right | −10.875" | −10.875" |
 - [ ] **Calibrate the wheel size by driving a measured distance.** The 4" is only nominal, and other spike wheels measure smaller (REV's 4" spiky wheel is 3.66"). A wrong diameter makes odometry distances wrong by the same percentage.
   - Starting value: a caliper reading on Dec 22, 2026 gave **4.015"** (mbombich). It's a rough number. Calipers don't account for slip or for the wheel squashing under the robot's weight. Using 4.00" instead would under-read distance by about 0.4% (about 2.4" over a 54 ft field).
   - How (needs odometry from the Phoenix 6 swerve code, so after the drivetrain is ported):
