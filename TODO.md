@@ -8,6 +8,14 @@ Check items off in a pull request when they're done. Add the date and who did it
   - Module: **SDS MK5n**, set to the **R2** drive ratio · Drive ratio: **6.03 : 1** · Steer ratio: **287:11 (about 26.09 : 1)** · Drive motor: **Kraken X60** · Steer motor: **Kraken X44**
   - Wheel: 4" nominal, molded spike grip tread. Ratios are from SDS's MK5n gear-ratio table and product page.
   - Tuner X sets the real values when you regenerate `TunerConstants`. Use these only to check what it produces.
+  - **Module positions** (mbombich, Dec 27, 2026): the wheels form a **21.75" square, measured wheel center to wheel center**. From the robot's center that is **±10.875"** (±0.2762 m) in X and Y. +X is forward and +Y is left. Enter these in the Tuner X generator, then compare its output to this table.
+
+    | Module | X (forward) | Y (left) |
+    |---|---|---|
+    | Front Left | +10.875" | +10.875" |
+    | Front Right | +10.875" | −10.875" |
+    | Back Left | −10.875" | +10.875" |
+    | Back Right | −10.875" | −10.875" |
 - [ ] **Calibrate the wheel size by driving a measured distance.** The 4" is only nominal, and other spike wheels measure smaller (REV's 4" spiky wheel is 3.66"). A wrong diameter makes odometry distances wrong by the same percentage.
   - Starting value: a caliper reading on Dec 22, 2026 gave **4.015"** (mbombich). It's a rough number. Calipers don't account for slip or for the wheel squashing under the robot's weight. Using 4.00" instead would under-read distance by about 0.4% (about 2.4" over a 54 ft field).
   - How (needs odometry from the Phoenix 6 swerve code, so after the drivetrain is ported):
@@ -27,12 +35,12 @@ Check items off in a pull request when they're done. Add the date and who did it
   |---|---|---|---|
   | Front Left | 1 | 2 | 3 |
   | Front Right | 4 | 5 | 6 |
-  | Back Left | 7 | 8 | 9 |
-  | Back Right | 10 | 11 | 12 |
+  | Back Left | 10 | 11 | 12 |
+  | Back Right | 7 | 8 | 9 |
 
-  - Pigeon 2 ID: **13** (chosen Dec 22, 2026 by mbombich's decision. The next number after the modules. The Pigeon is still at the factory default, `0`.)
-  - [ ] **Assign Pigeon 2 ID 13** in Tuner X Preview, then check it shows up as 13 on the CANivore. (Wait for the firmware decision first, as for the other devices.)
-  - CANivore name: ______ (read it in Tuner X)
+  - The back modules were swapped from the Dec 22 plan. On Dec 28, 2026 mbombich checked the robot: drive ID 10 is the **back left** module. The Tuner X generator output matches this.
+  - Pigeon 2 ID: **13** (assigned in Tuner X and checked on the robot on Dec 28, 2026).
+  - CANivore name: **`Canivore`** (capital C, read from Tuner X on Dec 28, 2026). It is set in `Constants.java`.
   - Encoder offsets, inversions and module positions are **not** known. Tuner X measures them when you regenerate.
 - [ ] **Kraken firmware timing.** 2027 Phoenix firmware stops the motors working with 2026 roboRIO code until they're flashed back. Pick when to flash, and which robot keeps 2026 firmware, if any.
 - [x] **Protect `main` on GitHub.** Done Dec 22, 2026 (mbombich). A ruleset (Settings → Rules → Rulesets) requires a pull request before merging to `main`. SETUP.md assumes this. Tested: a direct push to `main` is rejected (GH013), and there are no bypass actors.

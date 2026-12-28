@@ -22,15 +22,15 @@ public final class DriveInput {
   public static final double SLOW_MODE_SCALE = 0.3;
 
   /**
-   * Shapes one joystick axis: removes the dead zone, then squares the value so small stick motions
-   * give fine control. The sign (direction) is kept.
+   * Shapes one joystick axis: removes the dead zone and keeps the rest linear. (Dec 28, 2026:
+   * squaring was removed as a steering-chatter test. Squaring made speeds just past the dead zone
+   * tiny, so the wheels aimed along a near-zero, noisy vector. Put it back if the drivers want it.)
    *
    * @param raw Raw axis value from -1 to 1.
    * @return Shaped value from -1 to 1.
    */
   public static double shape(double raw) {
-    double value = MathUtil.applyDeadband(raw, DEADBAND);
-    return Math.copySign(value * value, value);
+    return MathUtil.applyDeadband(raw, DEADBAND);
   }
 
   /**
