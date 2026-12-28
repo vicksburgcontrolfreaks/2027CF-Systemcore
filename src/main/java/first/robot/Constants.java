@@ -17,6 +17,19 @@ public final class Constants {
     public static final int DRIVER_CONTROLLER_PORT = 0;
   }
 
+  /** Driver speed limits. These are NOT the robot's top speed; they only cap the sticks. */
+  public static class DriveConstants {
+    /**
+     * Translation speed at full stick, in meters per second. Kept low for the first drive on a new
+     * robot. Raise it on purpose, a little at a time, after watching the robot drive. (The
+     * generated TunerConstants top speed is a calculated number, not a measured one.)
+     */
+    public static final double MAX_SPEED_MPS = 1.0;
+
+    /** Spin rate at full stick, in rotations per second. Also kept low for the first drive. */
+    public static final double MAX_ANGULAR_RATE_ROT_PER_SEC = 0.5;
+  }
+
   /** CAN bus facts for the swerve drivetrain. See the CAN ID table in TODO.md. */
   public static class CanConstants {
     /**

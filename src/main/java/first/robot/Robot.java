@@ -4,16 +4,27 @@
 
 package first.robot;
 
-import org.wpilib.command2.Command;
-import org.wpilib.command2.CommandScheduler;
-import org.wpilib.command2.button.CommandGamepad;
-import org.wpilib.command2.button.Trigger;
-import org.wpilib.framework.TimedRobot;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.RotationsPerSecond;
+
+import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
+import com.ctre.phoenix6.swerve.SwerveRequest;
+import first.robot.Constants.DriveConstants;
 import first.robot.Constants.OperatorConstants;
 import first.robot.commands.Autos;
 import first.robot.commands.ExampleCommand;
+import first.robot.generated.TunerConstants;
+import first.robot.subsystems.CommandSwerveDrivetrain;
 import first.robot.subsystems.ExampleSubsystem;
-import first.robot.subsystems.PigeonCheck;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command2.button.CommandGamepad;
+import org.wpilib.command2.button.RobotModeTriggers;
+import org.wpilib.command2.button.Trigger;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.framework.TimedRobot;
+import org.wpilib.telemetry.Telemetry;
 
 /**
  * The methods in this class are called automatically corresponding to each mode, as described in
@@ -25,12 +36,21 @@ public class Robot extends TimedRobot {
 
   private final ExampleSubsystem exampleSubsystem = new ExampleSubsystem();
 
-  // Bring-up only: reads the Pigeon 2 and starts CTRE's diagnostic server so Tuner X can see
-  // devices. Remove it when the Tuner X swerve code is ported in.
-  private final PigeonCheck pigeonCheck = new PigeonCheck();
+  // Swerve drivetrain made by the Tuner X generator. It creates its own Pigeon 2 (ID 13), so
+  // PigeonCheck is no longer used here. Don't create both: two objects for one device conflict.
+  private final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
+
+  private final SwerveTelemetry swerveTelemetry =
+      new SwerveTelemetry(TunerConstants.kSpeedAt12Volts.in(MetersPerSecond));
 
   private final CommandGamepad driverController =
       new CommandGamepad(OperatorConstants.DRIVER_CONTROLLER_PORT);
+
+  // Field-centric driving with open-loop voltage on the drive motors (what 2026 used).
+  private final SwerveRequest.FieldCentric fieldCentric =
+      new SwerveRequest.FieldCentric().withDriveRequestType(DriveRequestType.OpenLoopVoltage);
+  private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
+  private final SwerveRequest.Idle idle = new SwerveRequest.Idle();
 
   /**
    * This function is run when the robot is first started up and should be used for any
@@ -55,6 +75,41 @@ public class Robot extends TimedRobot {
     // Schedule `exampleMethodCommand` when the Gamepad's right face button is pressed,
     // cancelling on release.
     driverController.faceRight().whileTrue(exampleSubsystem.exampleMethodCommand());
+
+    // Default command: field-centric driving. Left stick moves, right stick X spins.
+    // DriveControls does the stick sign flips, deadband and squaring. Hold right bumper for slow
+    // mode.
+    double maxAngularRate =
+        RotationsPerSecond.of(DriveConstants.MAX_ANGULAR_RATE_ROT_PER_SEC).in(RadiansPerSecond);
+    drivetrain.setDefaultCommand(
+        drivetrain.applyRequest(
+            () -> {
+              DriveControls.Velocities v =
+                  DriveControls.fromSticks(
+                      driverController.getLeftX(),
+                      driverController.getLeftY(),
+                      driverController.getRightX(),
+                      DriveConstants.MAX_SPEED_MPS,
+                      maxAngularRate,
+                      driverController.rightBumper().getAsBoolean());
+              return fieldCentric
+                  .withVelocityX(v.vx())
+                  .withVelocityY(v.vy())
+                  .withRotationalRate(v.omega());
+            }));
+
+    // Idle while disabled, so the drive motors take their configured neutral mode.
+    RobotModeTriggers.disabled()
+        .whileTrue(drivetrain.applyRequest(() -> idle).ignoringDisable(true));
+
+    // X button (faceLeft): lock the wheels in an X to resist being pushed.
+    driverController.faceLeft().whileTrue(drivetrain.applyRequest(() -> brake));
+
+    // Start: make the way the robot is facing "forward" for the driver. Point the robot away
+    // from your driver station before pressing it.
+    driverController.start().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric).ignoringDisable(true));
+
+    drivetrain.registerTelemetry(swerveTelemetry::telemeterize);
   }
 
   /**
@@ -78,7 +133,19 @@ public class Robot extends TimedRobot {
   public void disabledStart() {}
 
   @Override
-  public void disabledPeriodic() {}
+  public void disabledPeriodic() {
+    // First-drive cross-check: forward for blue is 180 degrees, for red 0. If these two logged
+    // values ever disagree, stop and ask a mentor before driving field-centric.
+    MatchState.getAlliance()
+        .ifPresent(
+            alliance -> {
+              Telemetry.log(
+                  "Drive/OperatorForwardDegrees",
+                  drivetrain.getOperatorForwardDirection().getDegrees());
+              Telemetry.log(
+                  "Drive/ExpectedForwardDegrees", DriverPerspective.forward(alliance).getDegrees());
+            });
+  }
 
   /** This autonomous runs your autonomous command. */
   @Override

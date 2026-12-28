@@ -35,12 +35,12 @@ Check items off in a pull request when they're done. Add the date and who did it
   |---|---|---|---|
   | Front Left | 1 | 2 | 3 |
   | Front Right | 4 | 5 | 6 |
-  | Back Left | 7 | 8 | 9 |
-  | Back Right | 10 | 11 | 12 |
+  | Back Left | 10 | 11 | 12 |
+  | Back Right | 7 | 8 | 9 |
 
-  - Pigeon 2 ID: **13** (chosen Dec 22, 2026 by mbombich's decision. The next number after the modules. The Pigeon is still at the factory default, `0`.)
-  - [ ] **Assign Pigeon 2 ID 13** in Tuner X Preview, then check it shows up as 13 on the CANivore. (Wait for the firmware decision first, as for the other devices.)
-  - CANivore name: ______ (read it in Tuner X)
+  - The back modules were swapped from the Dec 22 plan. On Dec 28, 2026 mbombich checked the robot: drive ID 10 is the **back left** module. The Tuner X generator output matches this.
+  - Pigeon 2 ID: **13** (assigned in Tuner X and checked on the robot on Dec 28, 2026).
+  - CANivore name: **`Canivore`** (capital C, read from Tuner X on Dec 28, 2026). It is set in `Constants.java`.
   - Encoder offsets, inversions and module positions are **not** known. Tuner X measures them when you regenerate.
 - [ ] **Kraken firmware timing.** 2027 Phoenix firmware stops the motors working with 2026 roboRIO code until they're flashed back. Pick when to flash, and which robot keeps 2026 firmware, if any.
 - [x] **Protect `main` on GitHub.** Done Dec 22, 2026 (mbombich). A ruleset (Settings → Rules → Rulesets) requires a pull request before merging to `main`. SETUP.md assumes this. Tested: a direct push to `main` is rejected (GH013), and there are no bypass actors.
