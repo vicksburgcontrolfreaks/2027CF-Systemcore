@@ -22,10 +22,10 @@ public final class Constants {
     /**
      * Name of our CANivore.
      *
-     * <p>TODO: read the real name in Phoenix Tuner X, then put it here. Don't guess it. Until it is
-     * set, the Pigeon check will report "not connected", which is expected.
+     * <p>Read from Phoenix Tuner X on Dec 28, 2026. Capitalization matters, and the bus license
+     * only applies to devices created with this exact name.
      */
-    public static final String CANIVORE_NAME = "TODO_SET_CANIVORE_NAME";
+    public static final String CANIVORE_NAME = "Canivore";
 
     /** Pigeon 2 CAN ID. Chosen on Dec 22, 2026 (next number after the module IDs 1 to 12). */
     public static final int PIGEON_ID = 13;
