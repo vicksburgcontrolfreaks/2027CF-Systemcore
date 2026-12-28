@@ -14,6 +14,7 @@ import first.robot.Constants.DriveConstants;
 import first.robot.Constants.OperatorConstants;
 import first.robot.commands.Autos;
 import first.robot.commands.ExampleCommand;
+import first.robot.commands.SteerTest;
 import first.robot.generated.TunerConstants;
 import first.robot.subsystems.CommandSwerveDrivetrain;
 import first.robot.subsystems.ExampleSubsystem;
@@ -48,7 +49,12 @@ public class Robot extends TimedRobot {
 
   // Field-centric driving with open-loop voltage on the drive motors (what 2026 used).
   private final SwerveRequest.FieldCentric fieldCentric =
-      new SwerveRequest.FieldCentric().withDriveRequestType(DriveRequestType.OpenLoopVoltage);
+      new SwerveRequest.FieldCentric()
+          .withDriveRequestType(DriveRequestType.OpenLoopVoltage)
+          .withDeadband(DriveConstants.SPEED_DEADBAND_MPS)
+          .withRotationalDeadband(
+              RotationsPerSecond.of(DriveConstants.ANGULAR_DEADBAND_ROT_PER_SEC)
+                  .in(RadiansPerSecond));
   private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
   private final SwerveRequest.Idle idle = new SwerveRequest.Idle();
 
@@ -104,6 +110,9 @@ public class Robot extends TimedRobot {
 
     // X button (faceLeft): lock the wheels in an X to resist being pushed.
     driverController.faceLeft().whileTrue(drivetrain.applyRequest(() -> brake));
+
+    // Y button (faceUp): steering bench test. ROBOT ON BLOCKS ONLY. Hold it; release to stop.
+    driverController.faceUp().whileTrue(SteerTest.create(drivetrain));
 
     // Start: make the way the robot is facing "forward" for the driver. Point the robot away
     // from your driver station before pressing it.

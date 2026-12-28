@@ -23,9 +23,10 @@ class DriveInputTest {
   }
 
   @Test
-  void smallInputsAreSmallerThanLinear() {
-    // Squaring makes a half-stick (after the deadband) much less than half speed.
-    assertEquals(true, DriveInput.shape(0.5) < 0.5);
+  void responseIsLinearOutsideTheDeadband() {
+    // Half of the usable stick travel gives half output (no squaring).
+    double halfTravel = DriveInput.DEADBAND + 0.5 * (1.0 - DriveInput.DEADBAND);
+    assertEquals(0.5, DriveInput.shape(halfTravel), 1e-9);
   }
 
   @Test

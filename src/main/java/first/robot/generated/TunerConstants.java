@@ -27,8 +27,11 @@ public class TunerConstants {
     // The steer motor uses any SwerveModule.SteerRequestType control request with the
     // output type specified by SwerveModuleConstants.SteerMotorClosedLoopOutput
     private static final Slot0Configs steerGains = new Slot0Configs()
-        .withKP(100).withKI(0).withKD(0.5)
-        .withKS(0.1).withKV(2.49).withKA(0)
+        // Dec 28, 2026: kP lowered from the generated 100 to 50 to try to stop steer chatter.
+        // If you regenerate with Tuner X, this change is lost. Re-apply it on purpose.
+        .withKP(50).withKI(0).withKD(0.5)
+        // Dec 28, 2026 TEST: steer kV set to 0 (generated value was 2.49) to see if it stops chatter.
+        .withKS(0.1).withKV(0).withKA(0)
         .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign);
     // When using closed-loop control, the drive motor uses the control
     // output type specified by SwerveModuleConstants.DriveMotorClosedLoopOutput
