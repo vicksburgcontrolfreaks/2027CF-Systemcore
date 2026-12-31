@@ -46,10 +46,35 @@ class DriveControlsTest {
 
   @Test
   void slowModeScalesEverything() {
-    DriveControls.Velocities v = drive(-1, -1, 1, true);
+    DriveControls.Velocities v = drive(0, -1, 1, true);
     assertEquals(MAX_SPEED * DriveInput.SLOW_MODE_SCALE, v.vx(), 1e-9);
-    assertEquals(MAX_SPEED * DriveInput.SLOW_MODE_SCALE, v.vy(), 1e-9);
     assertEquals(-MAX_SPIN * DriveInput.SLOW_MODE_SCALE, v.omega(), 1e-9);
+
+    DriveControls.Velocities left = drive(-1, 0, 0, true);
+    assertEquals(MAX_SPEED * DriveInput.SLOW_MODE_SCALE, left.vy(), 1e-9);
+  }
+
+  @Test
+  void gentleStickKeepsItsDirection() {
+    // Stick pushed forward twice as far as left: the robot must move at that same angle.
+    DriveControls.Velocities v = drive(-0.2, -0.4, 0, false);
+    assertEquals(2.0, v.vx() / v.vy(), 1e-9);
+  }
+
+  @Test
+  void diagonalIsNotFasterThanMaxSpeed() {
+    // Some controllers can read nearly 1 on both axes in the corners.
+    DriveControls.Velocities v = drive(-1, -1, 0, false);
+    assertEquals(MAX_SPEED, Math.hypot(v.vx(), v.vy()), 1e-9);
+    assertEquals(v.vx(), v.vy(), 1e-9);
+  }
+
+  @Test
+  void halfTravelGivesQuarterSpeed() {
+    double halfTravel = DriveInput.DEADBAND + 0.5 * (1.0 - DriveInput.DEADBAND);
+    DriveControls.Velocities v = drive(0, -halfTravel, halfTravel, false);
+    assertEquals(0.25 * MAX_SPEED, v.vx(), 1e-9);
+    assertEquals(-0.25 * MAX_SPIN, v.omega(), 1e-9);
   }
 
   @Test

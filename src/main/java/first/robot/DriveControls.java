@@ -50,9 +50,20 @@ public final class DriveControls {
       double maxSpeed,
       double maxAngularRate,
       boolean slowMode) {
-    return new Velocities(
-        DriveInput.toSpeed(-leftY, maxSpeed, slowMode),
-        DriveInput.toSpeed(-leftX, maxSpeed, slowMode),
-        DriveInput.toSpeed(-rightX, maxAngularRate, slowMode));
+    // Shape how FAR the left stick is pushed, not X and Y separately. Squaring X and Y separately
+    // would bend the direction of travel toward the nearest axis. The limit of 1 keeps diagonals
+    // from asking for more than maxSpeed.
+    double distance = Math.hypot(leftX, leftY);
+    double speed = DriveInput.toSpeed(Math.min(distance, 1.0), maxSpeed, slowMode);
+
+    // Split the speed back into forward and left, in the direction the stick points.
+    double vx = 0.0;
+    double vy = 0.0;
+    if (distance > 0.0) { // avoid dividing by zero when the stick is centered
+      vx = speed * -leftY / distance;
+      vy = speed * -leftX / distance;
+    }
+
+    return new Velocities(vx, vy, DriveInput.toSpeed(-rightX, maxAngularRate, slowMode));
   }
 }

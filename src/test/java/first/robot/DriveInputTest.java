@@ -23,10 +23,11 @@ class DriveInputTest {
   }
 
   @Test
-  void responseIsLinearOutsideTheDeadband() {
-    // Half of the usable stick travel gives half output (no squaring).
+  void responseIsSquaredOutsideTheDeadband() {
+    // Half of the usable stick travel gives a quarter of full output (0.5 * 0.5).
     double halfTravel = DriveInput.DEADBAND + 0.5 * (1.0 - DriveInput.DEADBAND);
-    assertEquals(0.5, DriveInput.shape(halfTravel), 1e-9);
+    assertEquals(0.25, DriveInput.shape(halfTravel), 1e-9);
+    assertEquals(-0.25, DriveInput.shape(-halfTravel), 1e-9);
   }
 
   @Test

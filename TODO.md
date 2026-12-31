@@ -85,6 +85,13 @@ Follow [vendor-pending/PORTING.md](vendor-pending/PORTING.md).
 - [ ] Replace SmartDashboard with `Telemetry`, and the auto `SendableChooser` with `Selectable`.
 - [ ] Check that re-zeroing the heading gives a **field** heading (blue robot facing red wall = 180°).
 - [ ] Test in simulation, then on blocks, then on the floor.
+- [ ] **Check for steering chatter and high steering current** (added Dec 31, 2026). Stick squaring came back in PR #6. The drivers noticed no chatter, but nobody has measured it, and steering current could be higher than it should be without anyone hearing it.
+  - In Tuner X Preview, plot these for all four **steer** motors: stator current, supply current, position and closed-loop error. Write down the numbers and the date here.
+  - **Robot on blocks, sticks:** hold the left stick just past where the wheels start to move, then make slow circles, with and without slow mode (RB). This is where a jittery target would show up. `SteerTest` can't show it, because it doesn't use the sticks.
+  - **Robot on blocks, `SteerTest`:** hold Y for the full 17 seconds. This checks the steer gains with the same motion every time, so runs can be compared.
+  - **On the floor:** repeat the slow stick test, and also plot current with the robot enabled and the sticks released. Tire scrub adds load, so expect more current than on blocks.
+  - **Signs of trouble:** current that swings quickly back and forth, stays high while the wheels hold still, or sits near the 60 A steer stator limit; steer motors that get hot; one module that reads very differently from the other three.
+  - **If it chatters:** look at the speed deadbands in `DriveConstants` first, then the steer gains in `TunerConstants` (kP is 50 and kV is 0; the generator made 100 and 2.49). Change one thing at a time. Regenerating `TunerConstants` erases those two gain changes.
 
 ## Port vision (after PhotonLib is out)
 
